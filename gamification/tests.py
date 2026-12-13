@@ -74,3 +74,33 @@ class GamificationServicesTests(TestCase):
         self.assertIsNotNone(first_call)
         self.assertIsNone(second_call)
         self.assertEqual(UserAchievement.objects.filter(user=self.user).count(), 1)
+
+from django.urls import reverse
+
+class GamificationViewsTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="view_tester", password="strong_password_123")
+        self.achievement = Achievement.objects.create(
+            code="test_ach",
+            title="Тестовая награда",
+            description="Описание награды",
+            xp_reward=100,
+        )
+
+    def test_dashboard_requires_login(self):
+        response = self.client.get(reverse("gamification:dashboard"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_dashboard_renders_for_authenticated_user(self):
+        self.client.login(username="view_tester", password="strong_password_123")
+        response = self.client.get(reverse("gamification:dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Мой прогресс")
+
+    def test_achievements_page_displays_unlocked_status(self):
+        UserAchievement.objects.create(user=self.user, achievement=self.achievement)
+        self.client.login(username="view_tester", password="strong_password_123")
+        response = self.client.get(reverse("gamification:achievements"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Тестовая награда")
+        self.assertContains(response, "Получено")
