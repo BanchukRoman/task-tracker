@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Достижения{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Витрина достижений</h2>
+    <a href="{% url 'gamification:dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Назад к статистике
+    </a>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for ach in achievements %}
+        <div class="col">
+            <div class="card h-100 shadow-sm {% if ach.id in unlocked_ids %}border-success{% else %}border-0 opacity-75{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="fs-2 {% if ach.id in unlocked_ids %}text-warning{% else %}text-secondary{% endif %}">
+                            <i class="bi {{ ach.icon }}"></i>
+                        </div>
+                        {% if ach.id in unlocked_ids %}
+                            <span class="badge bg-success"><i class="bi bi-check-lg"></i> Получено</span>
+                        {% else %}
+                            <span class="badge bg-secondary"><i class="bi bi-lock"></i> Закрыто</span>
+                        {% endif %}
+                    </div>
+                    <h5 class="card-title">{{ ach.title }}</h5>
+                    <p class="card-text text-muted small">{{ ach.description }}</p>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <span class="badge bg-light text-dark border">Награда: +{{ ach.xp_reward }} XP</span>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">Список достижений пока пуст.</div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
