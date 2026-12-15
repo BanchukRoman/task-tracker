@@ -1,42 +1,147 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Трекер привычек{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    {% block extra_css %}{% endblock %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HabitTracker.exe{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/retro95.css' %}">
+  {% block extra_css %}{% endblock %}
+  {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="{% url 'gamification:dashboard' %}">
-                <i class="bi bi-check2-circle text-success"></i> HabitTracker
-            </a>
-            <div class="navbar-nav ms-auto">
-                <a class="nav-link" href="{% url 'gamification:dashboard' %}">Статистика</a>
-                <a class="nav-link" href="{% url 'gamification:achievements' %}">Достижения</a>
-                <a class="nav-link" href="/admin/">Админка</a>
-                <a class="nav-link" href="/habits/">Привычки</a>
-        {% if user.is_authenticated %}
-          <a class="nav-link" href="{% url 'users:profile' %}">Профиль</a>
-          <form method="post" action="{% url 'users:logout' %}" class="d-inline m-0">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-outline-light btn-sm">Выход</button>
-          </form>
-        {% else %}
-          <a class="nav-link" href="{% url 'users:login' %}">Вход</a>
-          <a class="btn btn-primary btn-sm" href="{% url 'users:signup' %}">Регистрация</a>
-        {% endif %}
-            </div>
+<body>
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <div class="desktop-stage">
+    <div class="win-window">
+      <div class="win-titlebar">
+        <div class="win-titlebar__left">
+          <span>[■]</span>
+          <span>{% block window_title %}ТРЕКЕР ПРИВЫЧЕК — ГЛАВНАЯ ПАНЕЛЬ v1.0{% endblock %}</span>
         </div>
-    </nav>
+        <div class="win-titlebar__controls" aria-hidden="true">
+          <span class="win-ctrl-btn">_</span>
+          <span class="win-ctrl-btn">□</span>
+          <span class="win-ctrl-btn">×</span>
+        </div>
+      </div>
 
-    <main class="container pb-5">
-        {% block content %}{% endblock %}
-    </main>
+      <div class="win-menubar">
+        <span>Файл</span>
+        <span>Правка</span>
+        <span>Вид</span>
+        <span>Инструменты</span>
+        <span>Помощь</span>
+      </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+      <div class="win-workspace">
+        <aside class="win-sidebar">
+          <nav class="win-nav">
+            {% if user.is_authenticated %}
+              <a href="{% url 'habits:list' %}"
+                 class="win-btn {% if request.resolver_match.app_name == 'habits' %}is-active{% endif %}">
+                <svg class="ui-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Главная</span>
+              </a>
+              <a href="{% url 'gamification:dashboard' %}"
+                 class="win-btn {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">
+                <svg class="ui-svg" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20v-11"/></svg>
+                <span>Статистика</span>
+              </a>
+              <a href="{% url 'gamification:achievements' %}"
+                 class="win-btn {% if request.resolver_match.url_name == 'achievements' %}is-active{% endif %}">
+                <svg class="ui-svg" viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6-4.3-4.2 6-.9L12 3Z"/></svg>
+                <span>Достижения</span>
+              </a>
+              <a href="{% url 'users:profile' %}"
+                 class="win-btn {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}">
+                <svg class="ui-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>
+                <span>Профиль</span>
+              </a>
+              {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}" class="win-btn">
+                  <svg class="ui-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                  <span>Админка</span>
+                </a>
+              {% endif %}
+              <form method="post" action="{% url 'users:logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="win-btn">
+                  <svg class="ui-svg" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/></svg>
+                  <span>Выход</span>
+                </button>
+              </form>
+            {% else %}
+              <a href="{% url 'users:login' %}" class="win-btn">
+                <svg class="ui-svg" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
+                <span>Вход</span>
+              </a>
+              <a href="{% url 'users:signup' %}" class="win-btn">
+                <svg class="ui-svg" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                <span>Регистрация</span>
+              </a>
+            {% endif %}
+          </nav>
+
+          {% if user.is_authenticated and user.profile %}
+            <div class="win-xp-box">
+              <span class="win-xp-avatar">
+                {% if user.profile.avatar == "flame" %}
+                  <svg class="ui-svg" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                {% elif user.profile.avatar == "bolt" %}
+                  <svg class="ui-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                {% elif user.profile.avatar == "shield" %}
+                  <svg class="ui-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                {% elif user.profile.avatar == "crown" %}
+                  <svg class="ui-svg" viewBox="0 0 24 24"><path d="m2 19 2-11 6 5 2-7 2 7 6-5 2 11H2Z"/><path d="M4 22h16"/></svg>
+                {% elif user.profile.avatar == "terminal" %}
+                  <svg class="ui-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3"/><path d="M12 15h5"/></svg>
+                {% else %}
+                  <svg class="ui-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>
+                {% endif %}
+              </span>
+              <div><strong>Игрок:</strong> {{ user.username }}</div>
+              <div><strong>Уровень:</strong> {{ user.profile.level }}</div>
+              <div><strong>Опыт:</strong> {{ user.profile.xp }} XP</div>
+              <div class="win-xp-bar" title="Прогресс уровня">
+                <div class="win-xp-bar__fill" style="width: 45%;"></div>
+              </div>
+            </div>
+          {% endif %}
+        </aside>
+
+        <main class="win-inset">
+          {% if messages %}
+            {% for message in messages %}
+              <div class="win-groupbox" style="background: rgba(255, 158, 0, 0.08); border-color: rgba(255, 158, 0, 0.45);">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+
+      <footer class="win-statusbar">
+        <div class="win-statusbar__cell">
+          {% block status_text %}Готово | PostgreSQL 15 подключен{% endblock %}
+        </div>
+        <div class="win-statusbar__cell">
+          {% if user.is_authenticated and user.profile %}
+            Всего XP: {{ user.profile.xp }}
+          {% else %}
+            Режим гостя
+          {% endif %}
+        </div>
+        <div class="win-statusbar__cell">v1.0.95</div>
+      </footer>
+    </div>
+  </div>
+
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

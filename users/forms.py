@@ -16,7 +16,8 @@ class SignUpForm(UserCreationForm):
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:
         model = UserProfile
-        fields = ("bio",)
+        fields = ("avatar", "bio")
         widgets = {
-            "bio": forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
+            "avatar": forms.HiddenInput(),
+            "bio": forms.Textarea(attrs={"rows": 3}),
         }

@@ -32,6 +32,12 @@ def dashboard_view(request):
     total_xp = sum(mock_daily_counts.values()) * 10 + achievements_xp
     level = total_xp // 100 + 1
 
+    profile = request.user.profile
+    if profile.xp != total_xp or profile.level != level:
+        profile.xp = total_xp
+        profile.level = level
+        profile.save(update_fields=["xp", "level"])
+
     context = {
         "heatmap": heatmap,
         "current_streak": current_streak,
@@ -43,7 +49,6 @@ def dashboard_view(request):
         "recent_achievements": user_achievements[:3],
     }
     return render(request, "gamification/dashboard.html", context)
-
 
 @login_required
 def achievements_view(request):

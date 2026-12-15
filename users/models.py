@@ -3,10 +3,24 @@ from django.db import models
 
 
 class UserProfile(models.Model):
+    AVATAR_CHOICES = [
+        ("pilot", "Пилот"),
+        ("flame", "Искра"),
+        ("bolt", "Импульс"),
+        ("shield", "Страж"),
+        ("crown", "Лидер"),
+        ("terminal", "Оператор"),
+    ]
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="profile",
+    )
+    avatar = models.CharField(
+        max_length=24,
+        choices=AVATAR_CHOICES,
+        default="pilot",
     )
     xp = models.PositiveIntegerField(default=0)
     level = models.PositiveIntegerField(default=1)

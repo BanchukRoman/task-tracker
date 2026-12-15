@@ -3,6 +3,11 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+
+from .forms import ProfileUpdateForm
 
 from .forms import ProfileUpdateForm, SignUpForm
 from .models import UserProfile
@@ -36,19 +41,14 @@ def signup_view(request):
 
 @login_required
 def profile_view(request):
-    profile, _ = UserProfile.objects.get_or_create(user=request.user)
-    profile.update_level()
-
+    profile = request.user.profile
     if request.method == "POST":
         form = ProfileUpdateForm(request.POST, instance=profile)
         if form.is_valid():
             form.save()
+            messages.success(request, "Профиль обновлён.")
             return redirect("users:profile")
     else:
         form = ProfileUpdateForm(instance=profile)
 
-    return render(
-        request,
-        "users/profile.html",
-        {"profile": profile, "form": form},
-    )
+    return render(request, "users/profile.html", {"form": form})

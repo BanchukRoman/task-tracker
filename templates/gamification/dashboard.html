@@ -1,129 +1,120 @@
 {% extends "base.html" %}
 
 {% block title %}Аналитика и прогресс{% endblock %}
-
-{% block extra_css %}
-<style>
-    .heatmap-wrapper {
-        overflow-x: auto;
-        padding-bottom: 8px;
-    }
-    .heatmap-grid {
-        display: grid;
-        grid-template-rows: repeat(7, 16px);
-        grid-auto-flow: column;
-        gap: 4px;
-        width: max-content;
-    }
-    .heatmap-cell {
-        width: 16px;
-        height: 16px;
-        border-radius: 3px;
-        background-color: #ebedf0;
-        transition: transform 0.1s ease;
-    }
-    .heatmap-cell:hover {
-        transform: scale(1.25);
-        outline: 1px solid #333;
-    }
-    .level-0 { background-color: #ebedf0; }
-    .level-1 { background-color: #9be9a8; }
-    .level-2 { background-color: #40c463; }
-    .level-3 { background-color: #30a14e; }
-    .level-4 { background-color: #216e39; }
-</style>
-{% endblock %}
+{% block window_title %}АНАЛИТИКА И ПРОГРЕСС{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0">Мой прогресс</h2>
-    <span class="badge bg-primary fs-6">Уровень {{ level }} • {{ total_xp }} XP</span>
-</div>
+  <div class="dash-header">
+    <h1>Мой прогресс</h1>
+    <div class="dash-level-pill">
+      <span>Уровень {{ level }}</span>
+      <span>•</span>
+      <strong>{{ total_xp }} XP</strong>
+    </div>
+  </div>
 
-<!-- Карточки ключевых метрик -->
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card shadow-sm border-0 h-100">
-            <div class="card-body">
-                <div class="text-muted small">Текущая серия без пропусков</div>
-                <div class="fs-2 fw-bold text-warning">
-                    <i class="bi bi-fire"></i> {{ current_streak }} дн.
-                </div>
-            </div>
-        </div>
+  <div class="dash-metrics">
+    <div class="win-groupbox dash-metric-card">
+      <div class="win-groupbox__title">Текущая серия без пропусков</div>
+      <div class="dash-metric-value">
+        <span class="dash-metric-icon">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="M12 3c.5 3.5 4 5.2 4 9a4 4 0 1 1-8 0c0-1.8.9-3.4 2-4.6 0 1.4.8 2.4 2 2.6-.4-2.2-.3-4.6 0-7Z"/></svg>
+        </span>
+        <span class="pixel-num">{{ current_streak }} дн.</span>
+      </div>
     </div>
-    <div class="col-md-4">
-        <div class="card shadow-sm border-0 h-100">
-            <div class="card-body">
-                <div class="text-muted small">Лучший рекорд</div>
-                <div class="fs-2 fw-bold text-success">
-                    <i class="bi bi-trophy"></i> {{ best_streak }} дн.
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card shadow-sm border-0 h-100">
-            <div class="card-body">
-                <div class="text-muted small">Открыто достижений</div>
-                <div class="fs-2 fw-bold text-primary">
-                    <i class="bi bi-award"></i> {{ unlocked_count }} / {{ total_achievements }}
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
 
-<!-- Тепловая карта активности -->
-<div class="card shadow-sm border-0 mb-4">
-    <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
-        <span>Активность за последние 12 недель</span>
-        <div class="d-flex align-items-center gap-1 small text-muted">
-            <span>Меньше</span>
-            <span class="heatmap-cell level-0 d-inline-block"></span>
-            <span class="heatmap-cell level-1 d-inline-block"></span>
-            <span class="heatmap-cell level-2 d-inline-block"></span>
-            <span class="heatmap-cell level-3 d-inline-block"></span>
-            <span class="heatmap-cell level-4 d-inline-block"></span>
-            <span>Больше</span>
-        </div>
+    <div class="win-groupbox dash-metric-card">
+      <div class="win-groupbox__title">Лучший рекорд</div>
+      <div class="dash-metric-value">
+        <span class="dash-metric-icon">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0V4Z"/><path d="M6 6H4a2 2 0 0 0 0 4h2"/><path d="M18 6h2a2 2 0 0 1 0 4h-2"/><path d="M12 15v5"/><path d="M8 20h8"/></svg>
+        </span>
+        <span class="pixel-num">{{ best_streak }} дн.</span>
+      </div>
     </div>
-    <div class="card-body">
-        <div class="heatmap-wrapper">
-            <div class="heatmap-grid">
-                {% for cell in heatmap %}
-                    <div class="heatmap-cell level-{{ cell.level }}"
-                         title="{{ cell.date|date:'d.m.Y' }}: выполнено привычек — {{ cell.count }}">
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-</div>
 
-<!-- Последние награды -->
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
-        <span>Последние полученные награды</span>
-        <a href="{% url 'gamification:achievements' %}" class="btn btn-sm btn-outline-primary">Все награды</a>
+    <div class="win-groupbox dash-metric-card">
+      <div class="win-groupbox__title">Открыто достижений</div>
+      <div class="dash-metric-value">
+        <span class="dash-metric-icon">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+        </span>
+        <span class="pixel-num">{{ unlocked_count }} / {{ total_achievements }}</span>
+      </div>
     </div>
-    <div class="card-body">
-        {% if recent_achievements %}
-            <div class="list-group list-group-flush">
-                {% for item in recent_achievements %}
-                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-                        <div>
-                            <i class="bi {{ item.achievement.icon }} text-warning me-2 fs-5"></i>
-                            <strong>{{ item.achievement.title }}</strong>
-                            <span class="text-muted ms-2 small">{{ item.achievement.description }}</span>
-                        </div>
-                        <span class="badge bg-success">+{{ item.achievement.xp_reward }} XP</span>
-                    </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <p class="text-muted mb-0">Пока нет открытых достижений. Выполняйте привычки каждый день, чтобы получить первую награду!</p>
-        {% endif %}
+  </div>
+
+  <div class="win-groupbox">
+    <div class="win-groupbox__title dash-card-bar">
+      <span>Активность за последние 12 недель</span>
+      <span class="heatmap-legend">
+        <span>Меньше</span>
+        <span class="heatmap-cell level-0"></span>
+        <span class="heatmap-cell level-1"></span>
+        <span class="heatmap-cell level-2"></span>
+        <span class="heatmap-cell level-3"></span>
+        <span class="heatmap-cell level-4"></span>
+        <span>Больше</span>
+      </span>
     </div>
-</div>
+
+    <div class="heatmap-wrapper">
+      <div class="heatmap-grid">
+        {% for cell in heatmap %}
+          <div class="heatmap-cell level-{{ cell.level }}"
+               title="{{ cell.date|date:'d.m.Y' }}: выполнено привычек — {{ cell.count }}">
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="win-groupbox">
+    <div class="win-groupbox__title dash-card-bar">
+      <span>Последние полученные награды</span>
+      <a href="{% url 'gamification:achievements' %}" class="win-btn">Все награды →</a>
+    </div>
+
+    {% if recent_achievements %}
+      <table class="ach-table">
+        <thead>
+          <tr>
+            <th>Иконка</th>
+            <th>Награда</th>
+            <th>Описание</th>
+            <th>Бонус</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in recent_achievements %}
+            <tr class="ach-row is-unlocked">
+              <td>
+                <span class="ach-icon">
+                  {% if "шаг" in item.achievement.title|lower %}
+                    <svg class="ui-svg" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                  {% elif "разогрев" in item.achievement.title|lower %}
+                    <svg class="ui-svg" viewBox="0 0 24 24"><path d="M12 3c.5 3.5 4 5.2 4 9a4 4 0 1 1-8 0c0-1.8.9-3.4 2-4.6 0 1.4.8 2.4 2 2.6-.4-2.2-.3-4.6 0-7Z"/></svg>
+                  {% elif "недел" in item.achievement.title|lower %}
+                    <svg class="ui-svg" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+                  {% elif "дисциплин" in item.achievement.title|lower or "желез" in item.achievement.title|lower %}
+                    <svg class="ui-svg" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                  {% else %}
+                    <svg class="ui-svg" viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0V4Z"/><path d="M6 6H4a2 2 0 0 0 0 4h2"/><path d="M18 6h2a2 2 0 0 1 0 4h-2"/><path d="M12 15v5"/><path d="M8 20h8"/></svg>
+                  {% endif %}
+                </span>
+              </td>
+              <td><strong>{{ item.achievement.title }}</strong></td>
+              <td>{{ item.achievement.description }}</td>
+              <td><span class="ach-status ach-status--open">+{{ item.achievement.xp_reward }} XP</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p style="color: var(--text-gray); margin: 0;">
+        Пока нет открытых достижений. Выполняйте привычки каждый день, чтобы получить первую награду!
+      </p>
+    {% endif %}
+  </div>
 {% endblock %}
