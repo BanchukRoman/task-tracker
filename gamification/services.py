@@ -99,3 +99,59 @@ def grant_achievement_if_new(user, achievement_code: str) -> Achievement | None:
         achievement=achievement,
     )
     return achievement if created else None
+
+from django.db.models import Sum
+from django.utils import timezone
+from .models import Achievement, HabitLog, UserAchievement
+
+
+XP_PER_HABIT_LOG = 10
+
+
+def sync_user_progress_and_achievements(user, today=None):
+    """
+    Пересчитывает XP и уровень в профиле пользователя по факту выполнений HabitLog
+    и выдаёт новые достижения при выполнении условий.
+    Возвращает список новых полученных объектов Achievement.
+    """
+    if today is None:
+        today = timezone.localdate()
+
+    logs_qs = HabitLog.objects.filter(habit__user=user)
+    total_logs = logs_qs.count()
+    completed_dates = list(logs_qs.values_list("completed_date", flat=True).distinct())
+
+    current_streak = calculate_current_streak(completed_dates, today=today)
+    best_streak = calculate_best_streak(completed_dates)
+    max_streak = max(current_streak, best_streak)
+
+    newly_unlocked = []
+    milestone_codes = ["first_step"]
+    if max_streak >= 3:
+        milestone_codes.append("streak_3")
+    if max_streak >= 7:
+        milestone_codes.append("streak_7")
+    if max_streak >= 30:
+        milestone_codes.append("streak_30")
+
+    if total_logs >= 1:
+        for code in milestone_codes:
+            ach = Achievement.objects.filter(code=code).first()
+            if ach:
+                granted = grant_achievement_if_new(user, ach)
+                if granted:
+                    newly_unlocked.append(granted)
+
+    achievements_xp = (
+        UserAchievement.objects.filter(user=user).aggregate(total=Sum("achievement__xp_reward"))["total"]
+        or 0
+    )
+    total_xp = total_logs * XP_PER_HABIT_LOG + achievements_xp
+
+    profile = getattr(user, "profile", None)
+    if profile is not None:
+        profile.xp = total_xp
+        profile.update_level()
+        profile.save(update_fields=["xp", "level"])
+
+    return newly_unlocked

@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from habits.models import Habit
 
 
 
@@ -58,3 +59,27 @@ class UserAchievement(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} — {self.achievement.title}"
+
+class HabitLog(models.Model):
+    habit = models.ForeignKey(
+        Habit,
+        on_delete=models.CASCADE,
+        related_name="logs",
+        verbose_name="Привычка",
+    )
+    completed_date = models.DateField(verbose_name="Дата выполнения")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Время отметки")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["habit", "completed_date"],
+                name="unique_habit_log_per_day",
+            )
+        ]
+        ordering = ["-completed_date", "-id"]
+        verbose_name = "Отметка выполнения привычки"
+        verbose_name_plural = "Отметки выполнения привычек"
+
+    def __str__(self) -> str:
+        return f"{self.habit.title} — {self.completed_date}"

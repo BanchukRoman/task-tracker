@@ -103,4 +103,4 @@ class GamificationViewsTests(TestCase):
         response = self.client.get(reverse("gamification:achievements"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Тестовая награда")
-        self.assertContains(response, "Получено")
+        self.assertContains(response, "Открыто")
