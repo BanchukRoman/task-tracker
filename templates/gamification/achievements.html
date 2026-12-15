@@ -1,42 +1,79 @@
 {% extends "base.html" %}
 
 {% block title %}Достижения{% endblock %}
+{% block window_title %}ДОСТИЖЕНИЯ И НАГРАДЫ{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0">Витрина достижений</h2>
-    <a href="{% url 'gamification:dashboard' %}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-arrow-left"></i> Назад к статистике
-    </a>
-</div>
+  <h1>Достижения</h1>
 
-<div class="row row-cols-1 row-cols-md-3 g-4">
-    {% for ach in achievements %}
-        <div class="col">
-            <div class="card h-100 shadow-sm {% if ach.id in unlocked_ids %}border-success{% else %}border-0 opacity-75{% endif %}">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start mb-3">
-                        <div class="fs-2 {% if ach.id in unlocked_ids %}text-warning{% else %}text-secondary{% endif %}">
-                            <i class="bi {{ ach.icon }}"></i>
-                        </div>
-                        {% if ach.id in unlocked_ids %}
-                            <span class="badge bg-success"><i class="bi bi-check-lg"></i> Получено</span>
-                        {% else %}
-                            <span class="badge bg-secondary"><i class="bi bi-lock"></i> Закрыто</span>
-                        {% endif %}
-                    </div>
-                    <h5 class="card-title">{{ ach.title }}</h5>
-                    <p class="card-text text-muted small">{{ ach.description }}</p>
-                </div>
-                <div class="card-footer bg-transparent border-top-0">
-                    <span class="badge bg-light text-dark border">Награда: +{{ ach.xp_reward }} XP</span>
-                </div>
-            </div>
-        </div>
-    {% empty %}
-        <div class="col-12">
-            <div class="alert alert-info">Список достижений пока пуст.</div>
-        </div>
-    {% endfor %}
-</div>
+  <div class="win-groupbox">
+    <div class="win-groupbox__title">Твои награды</div>
+
+    <table class="ach-table">
+      <thead>
+        <tr>
+          <th>Иконка</th>
+          <th>Достижение</th>
+          <th>Описание</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ach in achievements %}
+          <tr class="ach-row {% if ach.unlocked %}is-unlocked{% else %}is-locked{% endif %}">
+            <td>
+              <span class="ach-icon">
+                {% if "шаг" in ach.title|lower %}
+                  <!-- Флаг старта: Первый шаг -->
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                    <line x1="4" y1="22" x2="4" y2="15"/>
+                  </svg>
+                {% elif "разогрев" in ach.title|lower %}
+                  <!-- Огонь: Разогрев -->
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                  </svg>
+                {% elif "недел" in ach.title|lower %}
+                  <!-- Молния / ритм недели: Неделя без срывов -->
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                  </svg>
+                {% elif "дисциплин" in ach.title|lower or "желез" in ach.title|lower %}
+                  <!-- Щит с галочкой: Железная дисциплина -->
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                {% else %}
+                  <!-- Кубок: остальные достижения -->
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                    <path d="M4 22h16"/>
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                  </svg>
+                {% endif %}
+              </span>
+            </td>
+            <td><strong>{{ ach.title }}</strong></td>
+            <td>{{ ach.description }}</td>
+            <td>
+              {% if ach.unlocked %}
+                <span class="ach-status ach-status--open">Открыто</span>
+              {% else %}
+                <span class="ach-status ach-status--closed">Закрыто</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4">Пока нет достижений.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% endblock %}

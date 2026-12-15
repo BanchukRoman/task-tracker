@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль — {{ user.username }}{% endblock %}
+{% block window_title %}ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ — [{{ user.username|upper }}]{% endblock %}
+
+{% block extra_css %}
+<style>
+  .avatar-toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .avatar-current-label {
+    font-size: 12px;
+    color: var(--text-gray);
+  }
+
+  /* Отдельное всплывающее окно поверх всей страницы */
+  .av-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 4, 8, 0.82);
+    backdrop-filter: blur(5px);
+  }
+
+  .av-modal-backdrop.is-open {
+    display: flex;
+  }
+
+  .av-modal {
+    width: 100%;
+    max-width: 500px;
+    background: #0d0f16;
+    border: 1.5px solid #444e69;
+    border-radius: 16px;
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.85),
+      0 0 28px rgba(0, 200, 255, 0.16);
+    overflow: hidden;
+  }
+
+  .av-modal__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #141824;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .av-modal__title {
+    font-family: var(--font-rooster);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-white);
+  }
+
+  .av-modal__close {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    background: #1c2130 !important;
+    border: 1px solid var(--border-strong) !important;
+    box-shadow: none !important;
+    color: var(--text-gray) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 18px !important;
+    line-height: 1 !important;
+    cursor: pointer;
+  }
+
+  .av-modal__close:hover {
+    color: var(--text-white) !important;
+    border-color: var(--accent-orange) !important;
+    background: rgba(255, 89, 36, 0.2) !important;
+  }
+
+  .av-modal__content {
+    padding: 18px;
+  }
+
+  .av-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .av-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px;
+    padding: 14px 10px !important;
+    margin: 0 !important;
+    border-radius: 12px;
+    background: #121520;
+    border: 1.5px solid var(--border-strong);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+  }
+
+  .av-card input[type="radio"] {
+    display: none !important;
+  }
+
+  .av-card:hover {
+    border-color: var(--accent-cyan);
+    background: #171c2b;
+  }
+
+  .av-card.is-selected {
+    border-color: var(--accent-amber);
+    background: linear-gradient(155deg, rgba(255, 158, 0, 0.15), rgba(0, 200, 255, 0.06));
+    box-shadow: 0 0 16px rgba(255, 158, 0, 0.22);
+  }
+
+  .av-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: #181c29;
+    border: 1px solid var(--border-strong);
+    color: #6ee7ff;
+  }
+
+  .av-card.is-selected .av-card__icon {
+    border-color: var(--accent-amber);
+    color: #ffb830;
+  }
+
+  .av-card__icon .ui-svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2.1;
+  }
+
+  .av-card__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-white);
+    text-align: center;
+  }
+
+  .av-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  @media (max-width: 520px) {
+    .av-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <h1>Профиль</h1>
+
+  <div class="win-groupbox" style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
+    <div class="profile-avatar" id="current-avatar-preview" title="Нажмите, чтобы выбрать аватарку" style="cursor: pointer;">
+      {% if user.profile.avatar == "flame" %}
+        <svg class="ui-svg" viewBox="0 0 24 24">
+          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+        </svg>
+      {% elif user.profile.avatar == "bolt" %}
+        <svg class="ui-svg" viewBox="0 0 24 24">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      {% elif user.profile.avatar == "shield" %}
+        <svg class="ui-svg" viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      {% elif user.profile.avatar == "crown" %}
+        <svg class="ui-svg" viewBox="0 0 24 24">
+          <path d="m2 19 2-11 6 5 2-7 2 7 6-5 2 11H2Z"/>
+          <path d="M4 22h16"/>
+        </svg>
+      {% elif user.profile.avatar == "terminal" %}
+        <svg class="ui-svg" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="m7 9 3 3-3 3"/>
+          <path d="M12 15h5"/>
+        </svg>
+      {% else %}
+        <svg class="ui-svg" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/>
+        </svg>
+      {% endif %}
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <div><strong>Имя:</strong> {{ user.username }}</div>
+      <div><strong>Уровень:</strong> <span style="color: var(--accent-cyan); font-weight: 600;">{{ user.profile.level }}</span> ({{ user.profile.xp }} XP)</div>
+      <div><strong>Статус:</strong> <span class="accent-orange">◆</span> Герой привычек</div>
+    </div>
+  </div>
+
+  <div class="win-groupbox">
+    <h2 class="win-groupbox__title">Настройки профиля</h2>
+    <form method="post" class="win-form">
+      {% csrf_token %}
+
+      <div class="avatar-toggle-row">
+        <button type="button" class="win-btn" id="open-av-modal">
+          Выбрать аватарку
+        </button>
+        <span class="avatar-current-label" id="av-current-label">
+          Текущая: {{ user.profile.get_avatar_display }}
+        </span>
+      </div>
+
+      {{ form.avatar }}
+      {{ form.as_p }}
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+        <button type="submit" class="win-btn win-btn--inline win-btn--primary">
+          Сохранить изменения
+        </button>
+        <a href="{% url 'users:profile' %}" class="win-btn win-btn--inline">
+          Сбросить
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Всплывающее окно -->
+  <div class="av-modal-backdrop" id="av-modal" role="dialog" aria-modal="true" aria-labelledby="av-modal-title">
+    <div class="av-modal">
+      <div class="av-modal__top">
+        <span class="av-modal__title" id="av-modal-title">[■] ВЫБОР АВАТАРКИ</span>
+        <button type="button" class="av-modal__close" id="close-av-modal" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="av-modal__content">
+        <div class="av-grid">
+          {% for key, label in user.profile.AVATAR_CHOICES %}
+            <label class="av-card {% if user.profile.avatar == key %}is-selected{% endif %}">
+              <input type="radio"
+                     name="av_radio"
+                     value="{{ key }}"
+                     data-label="{{ label }}"
+                     {% if user.profile.avatar == key %}checked{% endif %}>
+              <span class="av-card__icon">
+                {% if key == "flame" %}
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                  </svg>
+                {% elif key == "bolt" %}
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                  </svg>
+                {% elif key == "shield" %}
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                {% elif key == "crown" %}
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <path d="m2 19 2-11 6 5 2-7 2 7 6-5 2 11H2Z"/>
+                    <path d="M4 22h16"/>
+                  </svg>
+                {% elif key == "terminal" %}
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                    <path d="m7 9 3 3-3 3"/>
+                    <path d="M12 15h5"/>
+                  </svg>
+                {% else %}
+                  <svg class="ui-svg" viewBox="0 0 24 24">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/>
+                  </svg>
+                {% endif %}
+              </span>
+              <span class="av-card__label">{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+
+        <div class="av-modal__footer">
+          <button type="button" class="win-btn win-btn--primary" id="done-av-modal">Готово</button>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("av-modal");
+    const openBtn = document.getElementById("open-av-modal");
+    const closeBtn = document.getElementById("close-av-modal");
+    const doneBtn = document.getElementById("done-av-modal");
+    const topPreview = document.getElementById("current-avatar-preview");
+    const hiddenInput = document.getElementById("id_avatar");
+    const currentLabel = document.getElementById("av-current-label");
+    const cards = document.querySelectorAll(".av-card");
+
+    function showModal() {
+      if (modal) modal.classList.add("is-open");
+    }
+
+    function hideModal() {
+      if (modal) modal.classList.remove("is-open");
+    }
+
+    if (openBtn) openBtn.addEventListener("click", showModal);
+    if (topPreview) topPreview.addEventListener("click", showModal);
+    if (closeBtn) closeBtn.addEventListener("click", hideModal);
+    if (doneBtn) doneBtn.addEventListener("click", hideModal);
+
+    if (modal) {
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) hideModal();
+      });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal && modal.classList.contains("is-open")) {
+        hideModal();
+      }
+    });
+
+    cards.forEach(function (card) {
+      const radio = card.querySelector('input[type="radio"]');
+      if (!radio) return;
+
+      radio.addEventListener("change", function () {
+        if (hiddenInput) {
+          hiddenInput.value = radio.value;
+        }
+        cards.forEach(function (item) {
+          item.classList.remove("is-selected");
+        });
+        card.classList.add("is-selected");
+
+        const svg = card.querySelector(".av-card__icon svg");
+        if (topPreview && svg) {
+          topPreview.innerHTML = svg.outerHTML;
+        }
+        if (currentLabel && radio.dataset.label) {
+          currentLabel.textContent = "Текущая: " + radio.dataset.label;
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

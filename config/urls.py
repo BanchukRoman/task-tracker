@@ -1,4 +1,4 @@
-"""
+﻿"""
 URL configuration for config project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
@@ -19,9 +19,13 @@ from django.urls import path
 
 
 from django.contrib import admin
+from django.shortcuts import redirect
 from django.urls import include, path
 
 urlpatterns = [
+    path("", lambda request: redirect("users:login"), name="home"),
     path("admin/", admin.site.urls),
     path("gamification/", include("gamification.urls")),
+    path("users/", include("users.urls")),
+    path("habits/", include("habits.urls")),
 ]
