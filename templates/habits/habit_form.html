@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{% if habit %}Редактировать привычку{% else %}Новая привычка{% endif %} — HabitTracker.exe{% endblock %}
+{% block window_title %}ТРЕКЕР ПРИВЫЧЕК — {% if habit %}РЕДАКТИРОВАНИЕ{% else %}СОЗДАНИЕ{% endif %}{% endblock %}
+
+{% block content %}
+<div class="win-panel" style="max-width: 640px;">
+  <h1 style="margin-top: 0; font-size: 18px;">
+    {% if habit %}Редактировать привычку{% else %}Создать привычку{% endif %}
+  </h1>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="win-panel" style="margin-bottom: 12px;">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div style="margin-bottom: 12px;">
+      <label for="{{ form.title.id_for_label }}" style="display: block; margin-bottom: 4px;">
+        {{ form.title.label }}
+      </label>
+      {{ form.title }}
+      {% if form.title.errors %}
+        <div style="font-size: 12px; margin-top: 4px;">{{ form.title.errors }}</div>
+      {% endif %}
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <label for="{{ form.description.id_for_label }}" style="display: block; margin-bottom: 4px;">
+        {{ form.description.label }}
+      </label>
+      {{ form.description }}
+      {% if form.description.errors %}
+        <div style="font-size: 12px; margin-top: 4px;">{{ form.description.errors }}</div>
+      {% endif %}
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <label for="{{ form.frequency.id_for_label }}" style="display: block; margin-bottom: 4px;">
+        {{ form.frequency.label }}
+      </label>
+      {{ form.frequency }}
+      {% if form.frequency.errors %}
+        <div style="font-size: 12px; margin-top: 4px;">{{ form.frequency.errors }}</div>
+      {% endif %}
+    </div>
+
+    <div style="margin-bottom: 16px; display: flex; align-items: center; gap: 6px;">
+      {{ form.is_active }}
+      <label for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+      {% if form.is_active.errors %}
+        <div style="font-size: 12px; margin-top: 4px;">{{ form.is_active.errors }}</div>
+      {% endif %}
+    </div>
+
+    <div style="display: flex; gap: 8px;">
+      <button type="submit" class="win-btn">Сохранить</button>
+      <a href="{% url 'habits:list' %}" class="win-btn">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

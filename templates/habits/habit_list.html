@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Мои привычки — HabitTracker.exe{% endblock %}
+{% block window_title %}ТРЕКЕР ПРИВЫЧЕК — МОИ ПРИВЫЧКИ{% endblock %}
+
+{% block content %}
+<div class="win-panel">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+    <h1 style="margin: 0; font-size: 18px;">Мои привычки</h1>
+    <a href="{% url 'habits:create' %}" class="win-btn">+ Новая привычка</a>
+  </div>
+
+  {% if habits %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;">
+      {% for habit in habits %}
+        <div class="win-panel" style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+            <strong style="font-size: 15px;">{{ habit.title }}</strong>
+            <span class="win-badge">
+              {% if habit.is_active %}Активна{% else %}Пауза{% endif %}
+            </span>
+          </div>
+
+          <div style="font-size: 12px; opacity: 0.8;">{{ habit.get_frequency_display }}</div>
+
+          {% if habit.description %}
+            <p style="margin: 0; font-size: 13px;">{{ habit.description }}</p>
+          {% endif %}
+
+          <div style="margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;">
+            {# Место под кнопку «Выполнено сегодня» от участника 3 #}
+            <a href="{% url 'habits:update' habit.pk %}" class="win-btn">Редактировать</a>
+            <a href="{% url 'habits:delete' habit.pk %}" class="win-btn">Удалить</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="win-panel">
+      Пока нет привычек. Создайте первую, чтобы начать отслеживание.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
