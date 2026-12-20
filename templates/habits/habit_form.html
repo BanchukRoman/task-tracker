@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Редактировать привычку{% else %}Новая привычка{% endif %} — HabitTracker.exe{% endblock %}
+{% block window_title %}ТРЕКЕР ПРИВЫЧЕК — {% if form.instance.pk %}РЕДАКТИРОВАНИЕ{% else %}НОВАЯ ПРИВЫЧКА{% endif %}{% endblock %}
+
+{% block content %}
+<div class="win-panel" style="max-width: 520px; margin: 0 auto;">
+  <h1 style="margin: 0 0 16px 0; font-size: 18px;">
+    {% if form.instance.pk %}Редактировать привычку{% else %}Создать новую привычку{% endif %}
+  </h1>
+
+  <form method="post" style="display: flex; flex-direction: column; gap: 12px;">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="win-panel" style="color: #ff6b6b;">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    {% for field in form %}
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <label for="{{ field.id_for_label }}" style="font-size: 13px;">
+          {{ field.label }}
+        </label>
+        {{ field }}
+        {% if field.errors %}
+          <div style="font-size: 12px; color: #ff6b6b;">
+            {{ field.errors|join:", " }}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div style="display: flex; gap: 8px; margin-top: 8px;">
+      <button type="submit" class="win-btn">Сохранить</button>
+      <a href="{% url 'habits:list' %}" class="win-btn">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
