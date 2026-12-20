@@ -4,33 +4,80 @@
 {% block window_title %}ТРЕКЕР ПРИВЫЧЕК — МОИ ПРИВЫЧКИ{% endblock %}
 
 {% block content %}
+<style>
+  .habits-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .habits-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .habit-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+  }
+  .habit-row__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .habit-row__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .habit-card--done {
+    border-color: #2ecc71 !important;
+    box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.45), 0 0 18px rgba(46, 204, 113, 0.18) !important;
+    background: linear-gradient(180deg, rgba(46, 204, 113, 0.08), rgba(20, 23, 29, 0.95)) !important;
+  }
+  .win-btn--done {
+    border-color: #2ecc71 !important;
+    color: #b9f6ca !important;
+    background: rgba(46, 204, 113, 0.16) !important;
+  }
+</style>
+
 <div class="win-panel">
-  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
-    <h1 style="margin: 0; font-size: 18px;">Мои привычки</h1>
+  <div class="habits-header">
+    <h1 style="margin: 0; font-size: 18px;">МОИ ПРИВЫЧКИ</h1>
     <a href="{% url 'habits:create' %}" class="win-btn">+ Новая привычка</a>
   </div>
 
   {% if habits %}
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;">
+    <div class="habits-stack">
       {% for habit in habits %}
-        <div class="win-panel" style="display: flex; flex-direction: column; gap: 8px;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
-            <strong style="font-size: 15px;">{{ habit.title }}</strong>
-            <span class="win-badge">
-              {% if habit.is_active %}Активна{% else %}Пауза{% endif %}
-            </span>
+        <div class="win-panel habit-row {% if habit.id in completed_today_ids %}habit-card--done{% endif %}">
+          <div class="habit-row__meta">
+            <div>
+              <strong>{{ habit.title }}</strong>
+              {% if habit.is_active %}
+                <span style="margin-left: 8px; opacity: 0.75;">Активна</span>
+              {% endif %}
+            </div>
+            <div style="opacity: 0.75; font-size: 13px;">{{ habit.get_frequency_display }}</div>
+            {% if habit.description %}
+              <div style="font-size: 14px;">{{ habit.description }}</div>
+            {% endif %}
           </div>
 
-          <div style="font-size: 12px; opacity: 0.8;">{{ habit.get_frequency_display }}</div>
-
-          {% if habit.description %}
-            <p style="margin: 0; font-size: 13px;">{{ habit.description }}</p>
-          {% endif %}
-
-          <div style="margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+          <div class="habit-row__actions">
             <form method="post" action="{% url 'gamification:toggle_habit' habit.id %}" style="margin: 0;">
               {% csrf_token %}
-              <button type="submit" class="win-btn">Выполнено сегодня</button>
+              <button
+                type="submit"
+                class="win-btn {% if habit.id in completed_today_ids %}win-btn--done{% endif %}"
+              >
+                {% if habit.id in completed_today_ids %}Выполнено сегодня ✓{% else %}Выполнено сегодня{% endif %}
+              </button>
             </form>
             <a href="{% url 'habits:update' habit.pk %}" class="win-btn">Редактировать</a>
             <a href="{% url 'habits:delete' habit.pk %}" class="win-btn">Удалить</a>
@@ -39,9 +86,7 @@
       {% endfor %}
     </div>
   {% else %}
-    <div class="win-panel">
-      Пока нет привычек. Создайте первую, чтобы начать отслеживание.
-    </div>
+    <p style="opacity: 0.75;">Привычек пока нет. Нажми «+ Новая привычка», чтобы добавить первую.</p>
   {% endif %}
 </div>
 {% endblock %}
