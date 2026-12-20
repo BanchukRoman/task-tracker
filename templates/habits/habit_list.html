@@ -29,10 +29,18 @@
           {% endif %}
 
           <div style="margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
-            <form method="post" action="{% url 'gamification:toggle_habit' habit.id %}" style="margin: 0;">
-              {% csrf_token %}
+            <form method="post" action="{% url 'gamification:toggle_habit' habit.id %}">
+                {% csrf_token %}
+              <button
+                type="submit"
                 class="win-btn {% if habit.id in completed_today_ids %}win-btn--done{% endif %}"
-              <button type="submit" class="win-btn">Выполнено сегодня</button>
+              >
+                {% if habit.id in completed_today_ids %}
+                  Выполнено сегодня ✓
+                {% else %}
+                  Выполнено сегодня
+                {% endif %}
+              </button>
             </form>
             <a href="{% url 'habits:update' habit.pk %}" class="win-btn">Редактировать</a>
             <a href="{% url 'habits:delete' habit.pk %}" class="win-btn">Удалить</a>

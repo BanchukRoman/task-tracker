@@ -2,7 +2,9 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
+from gamification.models import HabitLog
 from .models import Habit
 
 
@@ -31,9 +33,22 @@ class HabitForm(forms.ModelForm):
 
 @login_required
 def habit_list(request):
-    habits = Habit.objects.filter(user=request.user)
-    return render(request, "habits/habit_list.html", {"habits": habits})
-
+    habits = Habit.objects.filter(user=request.user).order_by("id")
+    today = timezone.localdate()
+    completed_today_ids = set(
+        HabitLog.objects.filter(
+            habit__user=request.user,
+            completed_date=today,
+        ).values_list("habit_id", flat=True)
+    )
+    return render(
+        request,
+        "habits/habit_list.html",
+        {
+            "habits": habits,
+            "completed_today_ids": completed_today_ids,
+        },
+    )
 
 @login_required
 def habit_create(request):
