@@ -136,11 +136,9 @@ def sync_user_progress_and_achievements(user, today=None):
 
     if total_logs >= 1:
         for code in milestone_codes:
-            ach = Achievement.objects.filter(code=code).first()
-            if ach:
-                granted = grant_achievement_if_new(user, ach)
-                if granted:
-                    newly_unlocked.append(granted)
+            granted = grant_achievement_if_new(user, code)
+            if granted:
+                newly_unlocked.append(granted)
 
     achievements_xp = (
         UserAchievement.objects.filter(user=user).aggregate(total=Sum("achievement__xp_reward"))["total"]
