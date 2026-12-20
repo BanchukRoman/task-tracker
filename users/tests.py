@@ -82,7 +82,10 @@ class UserAuthAndProfileViewsTests(TestCase):
         get_resp = self.client.get(url)
         self.assertEqual(get_resp.status_code, 200)
 
-        post_resp = self.client.post(url, {"bio": "Новый текст о себе"})
+        post_resp = self.client.post(url, {
+            "avatar": self.user.profile.avatar,
+            "bio": "Новый текст о себе",
+        })
         self.assertRedirects(post_resp, url)
 
         self.user.profile.refresh_from_db()
