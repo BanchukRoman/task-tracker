@@ -573,17 +573,71 @@ a.win-btn.is-active::after {
   border-color: var(--accent-cyan);
 }
 
+.ach-row.is-unlocked {
+  background: linear-gradient(
+    90deg,
+    rgba(120, 53, 15, 0.45) 0%,
+    rgba(245, 158, 11, 0.16) 100%
+  );
+}
+
 .ach-row.is-unlocked td {
-  background: linear-gradient(90deg, rgba(255, 158, 0, 0.08), rgba(0, 200, 255, 0.05));
-  border-color: rgba(255, 158, 0, 0.55);
+  background: transparent;
+  border-color: rgba(245, 158, 11, 0.55);
 }
 
 .ach-row.is-unlocked .ach-icon {
-  background: linear-gradient(155deg, #2b2112, #15120d);
-  border-color: var(--accent-amber);
+  background: linear-gradient(155deg, #78350f, #451a03);
+  border-color: #f59e0b;
+  color: #fcd34d;
   box-shadow:
-    inset 0 1px 0 rgba(255, 210, 120, 0.2),
-    0 0 16px rgba(255, 158, 0, 0.35);
+    inset 0 1px 0 rgba(252, 211, 77, 0.25),
+    0 0 16px rgba(245, 158, 11, 0.35);
+}
+
+.ach-row.is-unlocked .ach-icon svg {
+  color: #fcd34d;
+  stroke: #fcd34d;
+  fill: #fcd34d; /* оставь, если иконка залита сплошным цветом */
+}
+.ach-row.is-unlocked .ach-status,
+.ach-row.is-unlocked .badge-unlocked {
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #fcd34d;
+  background: rgba(120, 53, 15, 0.35);
+}
+.ach-row:not(.is-unlocked) td {
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+.ach-row:not(.is-unlocked) .ach-icon {
+  background: linear-gradient(155deg, #450a0a, #2a0606);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #fca5a5;
+  box-shadow:
+    inset 0 1px 0 rgba(252, 165, 165, 0.14),
+    0 0 12px rgba(239, 68, 68, 0.16);
+}
+
+.ach-row:not(.is-unlocked) .ach-icon svg {
+  color: #fca5a5;
+  stroke: #fca5a5;
+  fill: #fca5a5; /* оставь, если иконка залита сплошным цветом */
+}
+
+/* Бейдж «ЗАКРЫТО» — подставь свой селектор, если он отличается */
+.ach-row:not(.is-unlocked) .ach-status,
+.ach-row:not(.is-unlocked) .badge-locked {
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.35);
+}
+.ach-row:not(.is-unlocked) {
+  background: linear-gradient(
+    90deg,
+    rgba(127, 29, 29, 0.22) 0%,
+    rgba(239, 68, 68, 0.05) 100%
+  );
 }
 
 .ach-status {
