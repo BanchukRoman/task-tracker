@@ -3,21 +3,33 @@
 {% block title %}Вход{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-5">
-    <div class="card shadow-sm border-0">
-      <div class="card-body p-4">
-        <h3 class="mb-3">Вход</h3>
-        <form method="post">
-          {% csrf_token %}
-          {{ form.as_p }}
-          <button type="submit" class="btn btn-primary w-100">Войти</button>
-        </form>
-        <p class="mt-3 mb-0 small text-muted">
-          Нет аккаунта? <a href="{% url 'users:signup' %}">Регистрация</a>
-        </p>
-      </div>
+<section class="auth-shell">
+  <div class="auth-card">
+    <h1 class="auth-title">ВХОД</h1>
+    <div class="auth-underline"></div>
+
+    <div class="auth-tabs" role="tablist">
+      <a href="{% url 'users:login' %}" class="auth-tab is-active">Вход</a>
+      <a href="{% url 'users:signup' %}" class="auth-tab">Регистрация</a>
     </div>
+
+    {% if form.non_field_errors %}
+      <div class="auth-alert is-error">
+        {% for error in form.non_field_errors %}
+          <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="auth-form" novalidate>
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="auth-submit">Войти</button>
+    </form>
+
+    <p class="auth-footer">
+      Нет аккаунта? <a href="{% url 'users:signup' %}">Регистрация</a>
+    </p>
   </div>
-</div>
+</section>
 {% endblock %}

@@ -1473,3 +1473,307 @@ button.avatar-modal__close:hover {
   color: #b9f6ca;
   background: rgba(46, 204, 113, 0.16);
 }
+/* ===== Auth: единый чистый блок ===== */
+.auth-shell {
+  min-height: calc(100vh - 180px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 12px 40px;
+}
+
+.auth-shell .auth-card {
+  width: 100%;
+  max-width: 560px;
+  background: rgba(15, 18, 26, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 18px;
+  padding: 28px 30px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  color: #e2e8f0;
+}
+
+/* Заголовок без лишних полос */
+.auth-shell .auth-title {
+  margin: 0 0 20px !important;
+  font-size: 32px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  color: #f8fafc !important;
+  border-bottom: none !important;
+}
+
+.auth-shell .auth-title::before,
+.auth-shell .auth-title::after,
+.auth-shell .auth-underline {
+  content: none !important;
+  display: none !important;
+}
+
+/* Переключатель Вход / Регистрация */
+.auth-shell .auth-tabs {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 6px !important;
+  padding: 5px !important;
+  margin: 0 0 24px !important;
+  background: rgba(9, 11, 16, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+.auth-shell .auth-tab {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 40px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #94a3b8 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.auth-shell .auth-tab::before,
+.auth-shell .auth-tab::after {
+  content: none !important;
+  display: none !important;
+}
+
+.auth-shell .auth-tab:hover {
+  color: #e2e8f0 !important;
+}
+
+.auth-shell .auth-tab.is-active {
+  color: #f8fafc !important;
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+/* Поля формы */
+.auth-shell .auth-form p {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  margin: 0 0 16px !important;
+}
+
+.auth-shell .auth-form label {
+  font-size: 12px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #94a3b8 !important;
+  font-weight: 600 !important;
+}
+
+.auth-shell .auth-form input[type="text"],
+.auth-shell .auth-form input[type="email"],
+.auth-shell .auth-form input[type="password"] {
+  width: 100% !important;
+  height: 46px !important;
+  padding: 0 16px !important;
+  border-radius: 14px !important;
+  background: #0b0e14 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+}
+
+.auth-shell .auth-form input:focus {
+  outline: none !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+}
+
+/* Подсказки пароля и ошибки */
+.auth-shell .auth-form .helptext,
+.auth-shell .auth-form ul:not(.errorlist) {
+  margin: 2px 0 0 !important;
+  padding-left: 18px !important;
+  font-size: 12.5px !important;
+  color: #8b95a5 !important;
+  line-height: 1.45;
+}
+
+.auth-shell .auth-form ul.errorlist,
+.auth-shell .auth-alert {
+  list-style: none !important;
+  margin: 0 0 14px !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(239, 68, 68, 0.5) !important;
+  background: rgba(127, 29, 29, 0.28) !important;
+  color: #fca5a5 !important;
+  font-size: 12.5px !important;
+  line-height: 1.45;
+}
+
+/* Кнопка отправки (Войти / Создать аккаунт) */
+.auth-shell .auth-submit {
+  width: 100% !important;
+  height: 46px !important;
+  margin-top: 8px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(56, 189, 248, 0.55) !important;
+  background: rgba(56, 189, 248, 0.14) !important;
+  color: #e0f2fe !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.auth-shell .auth-submit:hover {
+  background: rgba(56, 189, 248, 0.24) !important;
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  color: #ffffff !important;
+}
+
+/* Кнопка "Выйти" (добавь class="btn-logout" в base.html / profile.html) */
+.btn-logout,
+button.btn-logout,
+a.btn-logout {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 36px !important;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+  background: rgba(127, 29, 29, 0.28) !important;
+  color: #fca5a5 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-logout:hover {
+  background: rgba(239, 68, 68, 0.28) !important;
+  border-color: rgba(239, 68, 68, 0.75) !important;
+  color: #fee2e2 !important;
+}
+
+/* Чистый футер без рамки на ссылке */
+.auth-shell .auth-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  margin: 20px 0 0 !important;
+  padding-top: 16px !important;
+  border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+  color: #94a3b8 !important;
+  font-size: 13.5px !important;
+}
+
+.auth-shell .auth-footer a {
+  display: inline !important;
+  height: auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  color: #38bdf8 !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+.auth-shell .auth-footer a:hover {
+  text-decoration: underline !important;
+}
+/* ===== Auth: фикс underline и ширины вкладок ===== */
+.auth-shell .auth-title {
+  margin: 0 0 12px !important;
+  font-size: 32px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  color: #f8fafc !important;
+  border-bottom: none !important;
+}
+
+.auth-shell .auth-title::before,
+.auth-shell .auth-title::after {
+  content: none !important;
+  display: none !important;
+}
+
+.auth-shell .auth-underline {
+  display: block !important;
+  width: 100% !important;
+  height: 4px !important;
+  margin: 0 0 22px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(
+    90deg,
+    #ff5f1f 0%,
+    #f59e0b 28%,
+    #e2e8f0 50%,
+    #38bdf8 74%,
+    #6366f1 100%
+  ) !important;
+}
+
+/* Одинаковая ширина капсулы вкладок на Входе и Регистрации */
+.auth-shell .auth-tabs {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 5px !important;
+  margin: 0 0 24px !important;
+  background: rgba(9, 11, 16, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+.auth-shell .auth-tab {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  padding: 0 14px !important;
+  box-sizing: border-box !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #94a3b8 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+
+.auth-shell .auth-tab::before,
+.auth-shell .auth-tab::after {
+  content: none !important;
+  display: none !important;
+}
+
+.auth-shell .auth-tab.is-active {
+  color: #f8fafc !important;
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
